@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRUPO IMHO | Vehículos y Financiación en San Juan</title>
+  <meta name="description" content="Encontrá tu próximo auto, camioneta o moto 0KM y usado seleccionado en Grupo IMHO. Financiación a medida y atención personalizada en San Juan." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            imho: {
+              dark: '#0a0b0e',
+              card: '#16181d',
+              red: '#e5252a',
+              redHover: '#c41c20',
+              whatsapp: '#16a34a',
+              whatsappHover: '#15803d',
+              bgLight: '#f4f6f9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body.christmas-bg {
+      background-color: #f4f6f9;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23cbd5e1' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.55'%3E%3Cpath d='M28 16v16M20 24h16M22.5 18.5l11 11M33.5 18.5l-11 11'/%3E%3Cpath d='M118 22l-7 10h4l-5 8h16l-5-8h4zM118 40v4' stroke='%2394a3b8'/%3E%3Cpath d='M75 68l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' stroke='%23e5252a' opacity='0.35'/%3E%3Ccircle cx='34' cy='118' r='6' stroke='%23e5252a' opacity='0.35'/%3E%3Cpath d='M32 111h4M34 109v2' stroke='%2394a3b8'/%3E%3Cpath d='M126 112v12M120 118h12M122 114l8 8M130 114l-8 8'/%3E%3Ccircle cx='82' cy='24' r='1.5' fill='%23e5252a' stroke='none' opacity='0.35'/%3E%3Ccircle cx='84' cy='134' r='1.5' fill='%2394a3b8' stroke='none' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+
+    .hero-fade { transition: opacity 0.9s ease-in-out; }
+    .card-hover {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+      animation: cardFadeUp 0.45s ease both;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 34px -10px rgba(10, 11, 14, 0.16);
+      border-color: rgba(229, 37, 42, 0.35);
+    }
+
+    @keyframes cardFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.55);
+      user-select: none;
+      pointer-events: none;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(430px) rotate(360deg); opacity: 0; }
+    }
+
+    .btn-shine { position: relative; overflow: hidden; }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-shine:hover::after { left: 130%; }
+  </style>
+</head>
+<body class="christmas-bg text-gray-800 antialiased flex flex-col min-h-screen">
+
+  <!-- BARRA MODO ADMINISTRADOR INTUITIVA -->
+  <div id="adminBar" class="hidden bg-imho-red text-white px-4 py-3 shadow-lg sticky top-0 z-50 border-b border-red-900">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold tracking-wide">
+        <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+        <span>PANEL ADMINISTRADOR — Agregá autos, cambiá precios o marcá vendidos en 1 clic</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openVehicleFormModal()" class="bg-white text-imho-red hover:bg-gray-100 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          + Agregar Vehículo
+        </button>
+        <button onclick="exportVehiclesJS()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          💾 Guardar para Publicar (vehiculos.js)
+        </button>
+        <button onclick="resetLocalChanges()" class="bg-red-950/60 hover:bg-red-950 text-white text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+          Descartar cambios
+        </button>
+        <button onclick="logoutAdmin()" class="bg-black/50 hover:bg-black/80 text-white font-semibold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+          Salir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR PRINCIPAL (SE QUEDA ARRIBA, NO SIGUE AL BAJAR) -->
+  <header class="bg-black text-white relative z-40 shadow-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-24 flex items-center justify-between gap-8">
+      <a href="#" onclick="showCatalogView('all'); return false;" class="flex items-center shrink-0 group py-2" aria-label="GRUPO IMHO">
+        <img src="img/logo-imho.png" alt="GRUPO IMHO" class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+      </a>
+
+      <nav class="hidden xl:flex items-center gap-7 text-[13px] font-semibold tracking-wide text-gray-300 whitespace-nowrap">
+        <a href="#catalogo" onclick="showCatalogView('all')" class="hover:text-white transition py-1">Catálogo</a>
+        <a href="#catalogo" onclick="showCatalogView('Usados Seleccionados')" class="hover:text-white transition py-1">Usados</a>
+        <a href="#catalogo" onclick="showCatalogView('0KM')" class="hover:text-white transition py-1">0KM</a>
+        <a href="#catalogo" onclick="showCatalogView('Motos')" class="hover:text-white transition py-1">Motos</a>
+        <a href="#catalogo" onclick="showCatalogView('Consignaciones')" class="hover:text-white transition py-1">Consignaciones</a>
+        <a href="#contacto" class="hover:text-white transition py-1">Ubicación</a>
+      </nav>
+
+      <div class="flex items-center gap-3.5 shrink-0 whitespace-nowrap">
+        <a href="https://www.google.com/maps/search/?api=1&query=J5400+San+Juan+Argentina" target="_blank" rel="noopener"
+          class="hidden md:inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 text-gray-200 hover:text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-white/10 transition">
+          <span>📍</span>
+          <span>J5400 San Juan</span>
+        </a>
+        <a href="https://wa.me/5492645321220?text=Hola%20Grupo%20IMHO!%20Quisiera%20hacer%20una%20consulta%20por%20un%20veh%C3%ADculo." target="_blank" rel="noopener"
+          class="btn-shine inline-flex items-center gap-2 bg-imho-whatsapp hover:bg-imho-whatsappHover text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition">
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.88 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 1: CATÁLOGO PRINCIPAL                               -->
+  <!-- ========================================================= -->
+  <div id="catalogView">
+    <section class="relative bg-black text-white overflow-hidden h-[360px] sm:h-[430px]">
+      <div id="heroSlide0" class="hero-fade absolute inset-0 opacity-100">
+        <img src="img/banner-exterior.jpg" alt="Salón Exterior Grupo IMHO" class="w-full h-full object-cover object-center opacity-55" onerror="this.style.display='none'">
+        <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+      </div>
+      <div id="heroSlide1" class="hero-fade absolute inset-0 opacity-0">
+        <img src="img/banner-salon.jpg" alt="Salón Interior Grupo IMHO" class="w-full h-full object-cover object-center opacity-55" onerror="this.style.display='none'">
+        <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+      </div>
+
+      <div id="snowContainer" class="absolute inset-0 overflow-hidden pointer-events-none z-10"></div>
+
+      <div class="relative z-20 max-w-7xl mx-auto px-5 sm:px-8 h-full flex flex-col justify-center">
+        <span class="inline-flex items-center gap-2 bg-imho-red/95 text-white text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full w-fit mb-4 shadow-md">
+          <span>❄️</span>
+          <span>Especial Fiestas • Financiación a Medida • J5400 San Juan</span>
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-tight">
+          Tu próximo vehículo está en <span class="text-imho-red">Grupo IMHO</span>
+        </h1>
+        <p class="text-gray-300 text-sm sm:text-base max-w-xl mt-3 leading-relaxed">
+          Unidades 0KM, usados seleccionados peritados y motos con entrega inmediata y planes de financiación bancarios y propios.
+        </p>
+        <div class="flex flex-wrap items-center gap-3.5 mt-7">
+          <a href="#catalogo" class="btn-shine bg-imho-red hover:bg-imho-redHover text-white font-bold text-sm px-6 py-3 rounded-xl shadow-lg transition">
+            Ver Catálogo
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=J5400+San+Juan+Argentina" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/20 backdrop-blur-xs text-white font-semibold text-sm px-5 py-3 rounded-xl border border-white/15 transition flex items-center gap-2">
+            <span>📍</span>
+            <span>Visitar nuestro local</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="absolute bottom-4 right-8 z-20 flex gap-2">
+        <button onclick="setHeroSlide(0)" id="dot0" class="w-6 h-1.5 rounded-full bg-imho-red transition-all cursor-pointer"></button>
+        <button onclick="setHeroSlide(1)" id="dot1" class="w-2.5 h-1.5 rounded-full bg-white/40 transition-all cursor-pointer"></button>
+      </div>
+    </section>
+
+    <main id="catalogo" class="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex-1 w-full">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200/90 bg-white/85 backdrop-blur-xs p-5 rounded-2xl shadow-2xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="w-1.5 h-8 bg-imho-red rounded-full"></div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+            ENCONTRÁ TU PRÓXIMO AUTO O MOTO
+          </h2>
+          <span id="vehicleCountBadge" class="bg-black text-white text-xs font-bold px-3 py-1 rounded-full">
+            0 disponibles
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label for="sortSelect" class="text-xs font-semibold text-gray-500 uppercase">Ordenar:</label>
+          <select id="sortSelect" onchange="renderCatalog()" class="bg-white border border-gray-300 text-gray-800 text-sm font-medium rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-imho-red">
+            <option value="relevance">Mayor relevancia</option>
+            <option value="year-desc">Año: más nuevo primero</option>
+            <option value="km-asc">Menor kilometraje</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
+        <!-- PANEL DE FILTROS -->
+        <aside class="lg:col-span-3 space-y-6">
+          <div class="bg-white/95 backdrop-blur-xs p-5 rounded-2xl shadow-sm border border-gray-200/90 sticky top-6">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-gray-900 flex items-center gap-2">
+                <span class="text-imho-red">☰</span> Buscar y Filtrar
+              </span>
+              <button onclick="resetFilters()" class="text-xs font-semibold text-imho-red hover:underline cursor-pointer">
+                Limpiar todo
+              </button>
+            </div>
+
+            <div class="mt-4">
+              <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1.5">Buscar vehículo</label>
+              <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Ej: Hilux, Cruze, 208, 2022..." class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-imho-red focus:bg-white transition" />
+            </div>
+
+            <div class="mt-5">
+              <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1.5">Tipo de vehículo</label>
+              <select id="typeFilter" onchange="renderCatalog()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-imho-red">
+                <option value="all">Todos los tipos</option>
+                <option value="Autos">Autos</option>
+                <option value="Camionetas">Camionetas / SUV</option>
+                <option value="Motos">Motos</option>
+              </select>
+            </div>
+
+            <div class="mt-5">
+              <span class="block text-[11px] font-bold uppercase text-gray-500 mb-2">Condición / Categoría</span>
+              <div id="categoryFilters" class="space-y-2 text-sm"></div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-gray-100">
+              <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1.5">Marca</label>
+              <select id="brandFilter" onchange="renderCatalog()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-imho-red">
+                <option value="all">Todas las marcas</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- GRILLA DE VEHÍCULOS -->
+        <section class="lg:col-span-9">
+          <div id="vehiclesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+          <div id="emptyState" class="hidden bg-white rounded-2xl p-12 text-center border border-gray-200">
+            <p class="text-lg font-bold text-gray-800">No encontramos vehículos con esos filtros</p>
+            <p class="text-sm text-gray-500 mt-1">Probá limpiando los filtros o escribiendo otra marca o modelo.</p>
+            <button onclick="resetFilters()" class="mt-4 bg-imho-red text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-imho-redHover transition cursor-pointer">
+              Ver todos los vehículos
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 2: FICHA COMPLETA DEL VEHÍCULO                      -->
+  <!-- ========================================================= -->
+  <section id="vehicleDetailView" class="hidden max-w-7xl mx-auto px-5 sm:px-8 py-8 flex-1 w-full">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-gray-200 bg-white/85 backdrop-blur-xs p-4 rounded-2xl">
+      <button onclick="closeVehicleDetailView()" class="inline-flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 font-bold text-sm px-4 py-2.5 rounded-xl border border-gray-300 shadow-2xs transition cursor-pointer">
+        <span>←</span>
+        <span>Volver al catálogo</span>
+      </button>
+      <div id="detailBreadcrumb" class="text-xs font-semibold text-gray-500"></div>
+    </div>
+
+    <div id="vehicleDetailContainer"></div>
+  </section>
+
+  <!-- FOOTER CON NÚMERO DE WHATSAPP ACTUALIZADO -->
+  <footer id="contacto" class="bg-black text-gray-400 border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div>
+        <img src="img/logo-imho.png" alt="GRUPO IMHO" class="h-10 w-auto object-contain" />
+        <p class="text-sm mt-4 leading-relaxed">
+          Comercialización y financiación de vehículos 0KM, usados seleccionados y motos en San Juan, Argentina.
+        </p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Categorías Rápidas</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#catalogo" onclick="showCatalogView('0KM')" class="hover:text-white transition">Unidades 0KM</a></li>
+          <li><a href="#catalogo" onclick="showCatalogView('Usados Seleccionados')" class="hover:text-white transition">Usados Seleccionados</a></li>
+          <li><a href="#catalogo" onclick="showCatalogView('Motos')" class="hover:text-white transition">Motos</a></li>
+          <li><a href="#catalogo" onclick="showCatalogView('Consignaciones')" class="hover:text-white transition">Consignaciones</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Nuestro Local & Asesores</h3>
+        <p class="text-sm">📍 Ubicación: <strong class="text-white">J5400 San Juan, Argentina</strong></p>
+        <p class="text-sm mt-1">📞 WhatsApp Asesores: <strong class="text-white">+54 9 2645 32-1220</strong></p>
+        <div class="flex flex-wrap gap-3 mt-4">
+          <a href="https://wa.me/5492645321220" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-imho-whatsapp hover:bg-imho-whatsappHover text-white text-xs font-bold px-4 py-2.5 rounded-lg transition">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.88 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+            </svg>
+            <span>Chatear con asesor</span>
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=J5400+San+Juan+Argentina" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition">
+            Ver en Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-4 px-5 sm:px-8">
+      <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-gray-500">
+        <span>© 2026 Grupo IMHO • J5400 San Juan. Todos los derechos reservados.</span>
+        <button onclick="promptAdminLogin()" class="text-gray-600 hover:text-gray-300 transition cursor-pointer" title="Acceso Administrador">
+          🔒 Admin
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE CON LOGO OFICIAL DE WHATSAPP Y NÚMERO NUEVO -->
+  <a href="https://wa.me/5492645321220?text=Hola%20Grupo%20IMHO!%20Quisiera%20asesoramiento." target="_blank" rel="noopener" class="btn-shine fixed bottom-5 right-5 z-30 bg-imho-whatsapp hover:bg-imho-whatsappHover text-white font-bold text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2.5 transition hover:scale-105">
+    <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.88 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+    <span>¡Chateá con un asesor!</span>
+  </a>
+
+  <!-- ========================================================= -->
+  <!-- MODAL FORMULARIO ADMINISTRADOR INTUITIVO Y VISUAL         -->
+  <!-- ========================================================= -->
+  <div id="adminFormModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl my-6 border border-gray-200">
+      <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-imho-red">Panel de Gestión</span>
+          <h3 id="adminFormTitle" class="text-xl font-extrabold text-gray-900">Agregar Nuevo Vehículo</h3>
+        </div>
+        <button onclick="closeAdminFormModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="vehicleForm" onsubmit="saveVehicleForm(event)" class="mt-5 space-y-5 text-sm">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="fImage" />
+        <input type="hidden" id="fBadgeRed" />
+        <input type="hidden" id="fBadgeDark" />
+
+        <!-- PASO 1: DATOS BÁSICOS -->
+        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200/80 space-y-3.5">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-gray-700">1. Datos del vehículo</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Nombre / Modelo completo *</label>
+              <input type="text" id="fTitle" required placeholder="Ej: Toyota Hilux SRX 4x4" class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 focus:border-imho-red focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Marca *</label>
+              <input type="text" id="fBrand" required list="brandsList" placeholder="Ej: Toyota, Fiat, Ford..." class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 focus:border-imho-red focus:outline-none" />
+              <datalist id="brandsList">
+                <option value="Toyota"><option value="Volkswagen"><option value="Fiat"><option value="Renault"><option value="Peugeot"><option value="Ford"><option value="Chevrolet"><option value="Jeep"><option value="Honda"><option value="BYD"><option value="MG"><option value="BMW">
+              </datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Tipo</label>
+              <select id="fType" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5">
+                <option value="Autos">Auto</option>
+                <option value="Camionetas">Camioneta / SUV</option>
+                <option value="Motos">Moto</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Categoría</label>
+              <select id="fCategory" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5">
+                <option value="Usados Seleccionados">Usado Seleccionado</option>
+                <option value="0KM">0KM</option>
+                <option value="Motos">Moto</option>
+                <option value="Consignaciones">Consignación</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Año</label>
+              <input type="number" id="fYear" required value="2025" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Kilómetros</label>
+              <input type="number" id="fKm" required value="0" placeholder="0 = Nuevo" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Caja / Transmisión</label>
+              <select id="fTransmission" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5">
+                <option value="Manual">Manual</option>
+                <option value="Automática">Automática</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Combustible</label>
+              <select id="fFuel" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5">
+                <option value="Nafta">Nafta</option>
+                <option value="Diésel">Diésel</option>
+                <option value="Híbrido">Híbrido</option>
+                <option value="Nafta / GNC">Nafta / GNC</option>
+                <option value="Eléctrico">Eléctrico</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">Precio en $ (0 = Consultar)</label>
+              <input type="number" id="fPrice" value="0" placeholder="0 = Consultar Precio" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2.5 font-bold text-imho-red" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 2: FOTOS DESDE TU PC CON VISTA PREVIA -->
+        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-gray-700">2. Fotos del vehículo (Exterior e Interior)</p>
+            <label class="bg-black hover:bg-gray-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition inline-flex items-center gap-1.5 shadow-xs">
+              <span>📁 Elegir fotos desde mi PC</span>
+              <input type="file" id="photoFileInput" accept="image/*" multiple onchange="handleAdminPhotosUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <p class="text-[11px] text-gray-500">Podés seleccionar hasta 5 fotos juntas (la primera será la portada principal y las demás las del interior).</p>
+          <div id="adminPhotosPreview" class="grid grid-cols-5 gap-2.5 pt-1"></div>
+        </div>
+
+        <!-- PASO 3: ESTADO Y FINANCIACIÓN EN 1 CLIC -->
+        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200/80 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-gray-700">3. Estado en tarjeta y financiación (1 clic)</p>
+
+          <div>
+            <span class="block text-[11px] font-bold text-gray-500 mb-1.5">Elegí el estado comercial:</span>
+            <div class="flex flex-wrap gap-2" id="statusChips">
+              <button type="button" onclick="setAdminStatus('', '')" class="status-chip text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:border-black cursor-pointer">Normal (Sin cartel)</button>
+              <button type="button" onclick="setAdminStatus('OPORTUNIDAD', '')" class="status-chip text-xs font-bold px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-imho-red hover:bg-red-100 cursor-pointer">🔥 OPORTUNIDAD</button>
+              <button type="button" onclick="setAdminStatus('ENTREGA INMEDIATA', '')" class="status-chip text-xs font-bold px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-imho-red hover:bg-red-100 cursor-pointer">⚡ ENTREGA INMEDIATA</button>
+              <button type="button" onclick="setAdminStatus('', 'RESERVADO')" class="status-chip text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-900 text-white hover:bg-black cursor-pointer">🔒 RESERVADO</button>
+              <button type="button" onclick="setAdminStatus('', 'VENDIDO')" class="status-chip text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-900 text-white hover:bg-black cursor-pointer">✅ VENDIDO</button>
+            </div>
+            <p id="selectedStatusLabel" class="text-[11px] text-gray-600 mt-1.5 font-medium">Estado actual: Normal</p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-gray-500 mb-1.5">Etiqueta de financiación (tocá una opción o escribila):</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" onclick="document.getElementById('fFinanceTag').value='Financiación Bancaria y Propia'" class="text-[11px] font-semibold bg-white border border-gray-300 hover:border-imho-red px-2.5 py-1 rounded-md cursor-pointer">Financiación Bancaria y Propia</button>
+              <button type="button" onclick="document.getElementById('fFinanceTag').value='Entrega + Cuotas Fijas'" class="text-[11px] font-semibold bg-white border border-gray-300 hover:border-imho-red px-2.5 py-1 rounded-md cursor-pointer">Entrega + Cuotas Fijas</button>
+              <button type="button" onclick="document.getElementById('fFinanceTag').value='Tomamos tu Usado'" class="text-[11px] font-semibold bg-white border border-gray-300 hover:border-imho-red px-2.5 py-1 rounded-md cursor-pointer">Tomamos tu Usado</button>
+              <button type="button" onclick="document.getElementById('fFinanceTag').value=''" class="text-[11px] font-semibold bg-white border border-gray-300 hover:border-gray-500 px-2.5 py-1 rounded-md cursor-pointer">Quitar</button>
+            </div>
+            <input type="text" id="fFinanceTag" placeholder="Ej: Financiación Bancaria y Propia" class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Descripción / Equipamiento destacado</label>
+            <textarea id="fDescription" rows="2" placeholder="Ej: Único dueño, cubiertas nuevas, service al día, aire, dirección, pantalla..." class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeAdminFormModal()" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold cursor-pointer hover:bg-gray-50">Cancelar</button>
+          <button type="submit" class="btn-shine px-6 py-2.5 rounded-xl bg-imho-red hover:bg-imho-redHover text-white font-extrabold shadow-md cursor-pointer">✓ Guardar Vehículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="vehiculos.js"></script>
+  <script>
+    const ADMIN_PASS = "imho2026";
+    const STORAGE_KEY = "imho_catalog_v10";
+    const WHATSAPP_NUMBER = "5492645321220";
+    const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=J5400+San+Juan+Argentina";
+
+    const WHATSAPP_ICON_SVG = `<svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.88 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>`;
+
+    let vehiclesData = [];
+    let isAdmin = sessionStorage.getItem("imho_admin") === "true";
+    let selectedCategories = new Set();
+    let currentSlide = 0;
+    let tempModalPhotos = [];
+
+    function initChristmasSnow() {
+      const container = document.getElementById("snowContainer");
+      if (!container) return;
+      const icons = ["❄", "✦", "•"];
+      for (let i = 0; i < 18; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        flake.textContent = icons[i % icons.length];
+        flake.style.left = Math.random() * 100 + "%";
+        flake.style.fontSize = (9 + Math.random() * 9) + "px";
+        flake.style.animationDuration = (7 + Math.random() * 8) + "s";
+        flake.style.animationDelay = (Math.random() * 6) + "s";
+        container.appendChild(flake);
+      }
+    }
+
+    function getKeyPhotos(vehicle) {
+      if (!vehicle.gallery || !Array.isArray(vehicle.gallery) || vehicle.gallery.length === 0) {
+        return vehicle.image ? [vehicle.image] : [];
+      }
+      const all = vehicle.gallery;
+      if (all.length <= 5) return all;
+      const picked = [all[0]];
+      const step = (all.length - 1) / 4;
+      for (let i = 1; i <= 4; i++) {
+        const idx = Math.min(all.length - 1, Math.round(i * step));
+        if (!picked.includes(all[idx])) picked.push(all[idx]);
+      }
+      return picked;
+    }
+
+    function initData() {
+      initChristmasSnow();
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { vehiclesData = JSON.parse(saved); }
+        catch (e) { vehiclesData = JSON.parse(JSON.stringify(DEFAULT_VEHICLES_DATA)); }
+      } else {
+        vehiclesData = JSON.parse(JSON.stringify(DEFAULT_VEHICLES_DATA));
+      }
+
+      if (new URLSearchParams(window.location.search).get("admin") === "1" && !isAdmin) {
+        promptAdminLogin();
+      }
+      updateAdminUI();
+      populateBrandFilter();
+      renderCategoryCheckboxes();
+      renderCatalog();
+      handleHashNavigation();
+    }
+
+    window.addEventListener("hashchange", handleHashNavigation);
+
+    function handleHashNavigation() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#vehiculo-")) {
+        const id = Number(hash.replace("#vehiculo-", ""));
+        if (id) openVehiclePage(id, false);
+      } else if (hash === "" || hash === "#catalogo") {
+        document.getElementById("vehicleDetailView").classList.add("hidden");
+        document.getElementById("catalogView").classList.remove("hidden");
+      }
+    }
+
+    function setHeroSlide(idx) {
+      currentSlide = idx;
+      document.getElementById("heroSlide0").style.opacity = idx === 0 ? "1" : "0";
+      document.getElementById("heroSlide1").style.opacity = idx === 1 ? "1" : "0";
+      document.getElementById("dot0").className = idx === 0 ? "w-6 h-1.5 rounded-full bg-imho-red transition-all cursor-pointer" : "w-2.5 h-1.5 rounded-full bg-white/40 transition-all cursor-pointer";
+      document.getElementById("dot1").className = idx === 1 ? "w-6 h-1.5 rounded-full bg-imho-red transition-all cursor-pointer" : "w-2.5 h-1.5 rounded-full bg-white/40 transition-all cursor-pointer";
+    }
+    setInterval(() => setHeroSlide(currentSlide === 0 ? 1 : 0), 6000);
+
+    function populateBrandFilter() {
+      const select = document.getElementById("brandFilter");
+      const currentVal = select.value;
+      const brands = [...new Set(vehiclesData.map(v => v.brand).filter(Boolean))].sort();
+      select.innerHTML = '<option value="all">Todas las marcas</option>' +
+        brands.map(b => `<option value="${b}">${b}</option>`).join("");
+      if (brands.includes(currentVal)) select.value = currentVal;
+    }
+
+    function renderCategoryCheckboxes() {
+      const cats = ["Usados Seleccionados", "0KM", "Motos", "Consignaciones"];
+      const container = document.getElementById("categoryFilters");
+      container.innerHTML = cats.map(cat => {
+        const count = vehiclesData.filter(v => v.category === cat).length;
+        const checked = selectedCategories.has(cat) ? "checked" : "";
+        return `
+          <label class="flex items-center justify-between cursor-pointer py-1 px-2 rounded-lg hover:bg-gray-50">
+            <span class="flex items-center gap-2 text-gray-700 font-medium">
+              <input type="checkbox" ${checked} onchange="toggleCategory('${cat}')" class="rounded text-imho-red focus:ring-imho-red" />
+              <span>${cat}</span>
+            </span>
+            <span class="text-xs text-gray-400 font-semibold">(${count})</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleCategory(cat) {
+      if (selectedCategories.has(cat)) selectedCategories.delete(cat);
+      else selectedCategories.add(cat);
+      renderCatalog();
+    }
+
+    function showCatalogView(cat = "all") {
+      document.getElementById("vehicleDetailView").classList.add("hidden");
+      document.getElementById("catalogView").classList.remove("hidden");
+      if (window.location.hash.startsWith("#vehiculo-")) {
+        history.pushState("", document.title, window.location.pathname + window.location.search);
+      }
+      quickFilter(cat);
+    }
+
+    function quickFilter(cat) {
+      selectedCategories.clear();
+      document.getElementById("typeFilter").value = "all";
+      document.getElementById("brandFilter").value = "all";
+      document.getElementById("searchInput").value = "";
+      if (cat !== "all") selectedCategories.add(cat);
+      renderCategoryCheckboxes();
+      renderCatalog();
+    }
+
+    function resetFilters() { quickFilter("all"); }
+
+    function formatPrice(price) {
+      if (!price || Number(price) <= 0) return "Consultar Precio";
+      return "$ " + Number(price).toLocaleString("es-AR");
+    }
+
+    function formatKm(km) {
+      if (!km || Number(km) === 0) return "0 km (Nuevo)";
+      return Number(km).toLocaleString("es-AR") + " km";
+    }
+
+    function renderCatalog() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const type = document.getElementById("typeFilter").value;
+      const brand = document.getElementById("brandFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let filtered = vehiclesData.filter(v => {
+        const matchSearch = !search ||
+          v.title.toLowerCase().includes(search) ||
+          v.brand.toLowerCase().includes(search) ||
+          String(v.year).includes(search) ||
+          (v.description && v.description.toLowerCase().includes(search));
+        const matchType = type === "all" || v.type === type;
+        const matchBrand = brand === "all" || v.brand === brand;
+        const matchCat = selectedCategories.size === 0 || selectedCategories.has(v.category);
+        return matchSearch && matchType && matchBrand && matchCat;
+      });
+
+      if (sort === "year-desc") filtered.sort((a, b) => b.year - a.year);
+      else if (sort === "km-asc") filtered.sort((a, b) => a.km - b.km);
+      else if (sort === "price-asc") filtered.sort((a, b) => (a.price || 999999999) - (b.price || 999999999));
+      else if (sort === "price-desc") filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+
+      document.getElementById("vehicleCountBadge").textContent = `${filtered.length} disponibles`;
+
+      const grid = document.getElementById("vehiclesGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((v, index) => {
+        const waMsg = encodeURIComponent(`Hola Grupo IMHO! Me interesa el vehículo: ${v.title} (${v.year}). ¿Podrían darme más información?`);
+        const keyPhotos = getKeyPhotos(v);
+        return `
+          <article style="animation-delay: ${Math.min(index * 45, 450)}ms" class="bg-white rounded-2xl overflow-hidden border border-gray-200/90 shadow-xs card-hover flex flex-col group">
+            <div onclick="openVehiclePage(${v.id})" class="relative h-52 bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center overflow-hidden cursor-pointer">
+              <img src="${v.image}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden text-center px-4">
+                <span class="block text-[10px] uppercase tracking-widest text-imho-red font-bold mb-1">${v.brand}</span>
+                <span class="text-white font-extrabold text-sm leading-snug block">${v.title}</span>
+                <span class="text-[11px] text-gray-400 mt-1 block">Foto próximamente</span>
+              </div>
+
+              <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+                ${v.badgeRed ? `<span class="bg-imho-red text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">${v.badgeRed}</span>` : ""}
+                ${v.badgeDark ? `<span class="bg-black/85 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">${v.badgeDark}</span>` : ""}
+              </div>
+
+              ${keyPhotos.length > 1 ? `
+                <span class="absolute bottom-2.5 left-2.5 bg-black/75 text-white text-[10px] font-semibold px-2 py-1 rounded-md backdrop-blur-xs">
+                  📷 ${keyPhotos.length} fotos clave
+                </span>
+              ` : ""}
+
+              <span class="absolute bottom-2.5 right-2.5 bg-white/95 text-gray-900 text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-md shadow-xs">
+                ${v.category}
+              </span>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div onclick="openVehiclePage(${v.id})" class="cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">${v.brand}</span>
+                  <span class="text-xs font-extrabold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-md">Año ${v.year}</span>
+                </div>
+                <h3 class="font-extrabold text-gray-900 text-base leading-snug mt-1 group-hover:text-imho-red transition line-clamp-1" title="${v.title}">${v.title}</h3>
+                <div class="mt-2 space-y-1 text-xs text-gray-500 font-medium">
+                  <p>🛣️ ${formatKm(v.km)} • ⚙️ ${v.transmission}</p>
+                  <p>⛽ ${v.fuel}</p>
+                </div>
+                ${v.financeTag ? `<span class="inline-block mt-2.5 bg-red-50 text-imho-red text-[11px] font-bold px-2.5 py-0.5 rounded-md border border-red-100">${v.financeTag}</span>` : ""}
+              </div>
+
+              <div class="mt-4 pt-3.5 border-t border-gray-100">
+                <p class="text-lg font-extrabold text-imho-red">${formatPrice(v.price)}</p>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <button onclick="openVehiclePage(${v.id})" class="btn-shine bg-black hover:bg-gray-900 text-white text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    Ver Vehículo
+                  </button>
+                  <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}" target="_blank" rel="noopener" class="btn-shine bg-imho-whatsapp hover:bg-imho-whatsappHover text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                    ${WHATSAPP_ICON_SVG}
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+
+                ${isAdmin ? `
+                  <div class="mt-3 pt-2.5 border-t border-dashed border-red-200 space-y-1.5">
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button onclick="openVehicleFormModal(${v.id})" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold py-1.5 rounded-lg transition cursor-pointer">
+                        ✏️ Editar
+                      </button>
+                      <button onclick="quickToggleSold(${v.id})" class="bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 text-[11px] font-bold py-1.5 rounded-lg transition cursor-pointer" title="Marcar o desmarcar Vendido">
+                        ${v.badgeDark === 'VENDIDO' ? '↩ Activar' : '✅ Vendido'}
+                      </button>
+                      <button onclick="deleteVehicle(${v.id})" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold py-1.5 rounded-lg transition cursor-pointer">
+                        🗑️ Borrar
+                      </button>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openVehiclePage(id, pushHash = true) {
+      const v = vehiclesData.find(item => item.id === id);
+      if (!v) return;
+      if (pushHash) window.location.hash = `vehiculo-${v.id}`;
+
+      const keyPhotos = getKeyPhotos(v);
+      const mainPhoto = keyPhotos[0] || v.image || "";
+      const waMsg = encodeURIComponent(`Hola Grupo IMHO! Estuve viendo en el catálogo el ${v.title} (Año ${v.year}). Quisiera hablar con un asesor para más información y financiación.`);
+
+      document.getElementById("detailBreadcrumb").innerHTML = `
+        <span>Catálogo</span> / <span>${v.category}</span> / <strong class="text-gray-900">${v.title}</strong>
+      `;
+
+      const photoLabels = ["Vista Exterior", "Interior / Cabina", "Tablero / Detalles", "Vista Interior 2", "Detalle General"];
+
+      document.getElementById("vehicleDetailContainer").innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="relative bg-black rounded-2xl overflow-hidden h-[300px] sm:h-[440px] flex items-center justify-center shadow-md border border-gray-200">
+              <img id="activeDetailPhoto" src="${mainPhoto}" alt="${v.title}" class="w-full h-full object-cover transition duration-300" onerror="this.style.display='none'" />
+              <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                <span class="bg-imho-red text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg shadow">${v.category}</span>
+                <span class="bg-black/80 text-white text-xs font-extrabold px-3 py-1 rounded-lg shadow">Año ${v.year}</span>
+              </div>
+              <span id="activePhotoCaption" class="absolute bottom-3 right-3 bg-black/75 text-white text-xs font-medium px-3 py-1 rounded-lg backdrop-blur-xs">
+                ${photoLabels[0]} (1 de ${Math.max(1, keyPhotos.length)})
+              </span>
+            </div>
+
+            ${keyPhotos.length > 1 ? `
+              <div class="bg-white/90 p-4 rounded-2xl border border-gray-200/80">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5">Fotos clave del vehículo (Exterior e Interior)</p>
+                <div class="grid grid-cols-5 gap-2.5">
+                  ${keyPhotos.map((src, idx) => `
+                    <button type="button" onclick="selectDetailPhoto('${src.replace(/'/g, "\\'")}', ${idx}, ${keyPhotos.length})"
+                      class="detail-thumb relative h-16 sm:h-20 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-imho-red ring-2 ring-imho-red/30' : 'border-transparent opacity-75 hover:opacity-100'} transition cursor-pointer bg-gray-900">
+                      <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/90">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-imho-red">${v.brand} • ${v.type}</span>
+                <span class="bg-black text-white text-xs font-extrabold px-3 py-1 rounded-lg">AÑO ${v.year}</span>
+              </div>
+
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-2 leading-tight">${v.title}</h1>
+              <p class="text-2xl sm:text-3xl font-extrabold text-imho-red mt-3">${formatPrice(v.price)}</p>
+
+              ${v.financeTag ? `
+                <div class="mt-3 inline-block bg-red-50 text-imho-red text-xs font-bold px-3 py-1 rounded-lg border border-red-100">
+                  💳 ${v.financeTag}
+                </div>
+              ` : ""}
+
+              <div class="grid grid-cols-2 gap-3 mt-6 bg-gray-50 p-4 rounded-xl border border-gray-200/70 text-xs">
+                <div><span class="text-gray-400 block">Año</span><strong class="text-gray-900 text-sm">${v.year}</strong></div>
+                <div><span class="text-gray-400 block">Kilometraje</span><strong class="text-gray-900 text-sm">${formatKm(v.km)}</strong></div>
+                <div><span class="text-gray-400 block">Transmisión</span><strong class="text-gray-900 text-sm">${v.transmission}</strong></div>
+                <div><span class="text-gray-400 block">Combustible</span><strong class="text-gray-900 text-sm">${v.fuel}</strong></div>
+              </div>
+
+              <div class="mt-5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">Descripción y Equipamiento</h2>
+                <p class="text-sm text-gray-700 leading-relaxed">
+                  ${v.description || "Unidad disponible en salón. Consultá por financiación bancaria o propia y toma de usados."}
+                </p>
+              </div>
+
+              <div class="mt-6 pt-5 border-t border-gray-100 space-y-3">
+                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}" target="_blank" rel="noopener"
+                  class="btn-shine w-full bg-imho-whatsapp hover:bg-imho-whatsappHover text-white font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-md flex items-center justify-center gap-2.5 transition">
+                  <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zM12.08 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.88 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                  </svg>
+                  <span>Contactar con un asesor por WhatsApp</span>
+                </a>
+                <a href="tel:+5492645321220"
+                  class="w-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                  <span>📞</span>
+                  <span>Llamar directo al asesor: +54 9 2645 32-1220</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-200/90">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-imho-red flex items-center justify-center text-lg shrink-0 font-bold">📍</div>
+                <div class="flex-1">
+                  <h3 class="text-sm font-extrabold text-gray-900">¿Querés verlo en persona?</h3>
+                  <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+                    Acercate a nuestro local en <strong>J5400 San Juan, Argentina</strong> para ver la unidad, probarla y armar tu plan de financiación en el momento.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-3.5 rounded-xl overflow-hidden border border-gray-200 h-36 bg-gray-100">
+                <iframe title="Ubicación Grupo IMHO J5400 San Juan"
+                  src="https://maps.google.com/maps?q=J5400%20San%20Juan%20Argentina&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  class="w-full h-full border-0" loading="lazy"></iframe>
+              </div>
+
+              <a href="${MAPS_URL}" target="_blank" rel="noopener"
+                class="btn-shine mt-3 w-full bg-black hover:bg-gray-900 text-white font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                <span>🗺️</span>
+                <span>Abrir ubicación en Google Maps (Cómo llegar)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("catalogView").classList.add("hidden");
+      document.getElementById("vehicleDetailView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectDetailPhoto(src, idx, total) {
+      const photoLabels = ["Vista Exterior", "Interior / Cabina", "Tablero / Detalles", "Vista Interior 2", "Detalle General"];
+      const mainImg = document.getElementById("activeDetailPhoto");
+      mainImg.style.display = "block";
+      mainImg.src = src;
+      const caption = document.getElementById("activePhotoCaption");
+      if (caption) caption.textContent = `${photoLabels[idx] || "Vista del Vehículo"} (${idx + 1} de ${total})`;
+      document.querySelectorAll(".detail-thumb").forEach((btn, i) => {
+        btn.className = i === idx
+          ? "detail-thumb relative h-16 sm:h-20 rounded-xl overflow-hidden border-2 border-imho-red ring-2 ring-imho-red/30 transition cursor-pointer bg-gray-900"
+          : "detail-thumb relative h-16 sm:h-20 rounded-xl overflow-hidden border-2 border-transparent opacity-75 hover:opacity-100 transition cursor-pointer bg-gray-900";
+      });
+    }
+
+    function closeVehicleDetailView() {
+      document.getElementById("vehicleDetailView").classList.add("hidden");
+      document.getElementById("catalogView").classList.remove("hidden");
+      history.pushState("", document.title, window.location.pathname + window.location.search);
+    }
+
+    // =========================================================
+    // MODO ADMINISTRADOR INTUITIVO
+    // =========================================================
+    function promptAdminLogin() {
+      if (isAdmin) return;
+      const pass = prompt("Ingresá la contraseña de Administrador de Grupo IMHO:");
+      if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem("imho_admin", "true");
+        updateAdminUI();
+        renderCatalog();
+      } else if (pass !== null) {
+        alert("Contraseña incorrecta.");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("imho_admin");
+      updateAdminUI();
+      renderCatalog();
+    }
+
+    function updateAdminUI() {
+      const bar = document.getElementById("adminBar");
+      if (isAdmin) bar.classList.remove("hidden");
+      else bar.classList.add("hidden");
+    }
+
+    function quickToggleSold(id) {
+      const v = vehiclesData.find(item => item.id === id);
+      if (!v) return;
+      if (v.badgeDark === "VENDIDO") {
+        v.badgeDark = "";
+      } else {
+        v.badgeDark = "VENDIDO";
+        v.badgeRed = "";
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vehiclesData));
+      renderCatalog();
+    }
+
+    function setAdminStatus(redText, darkText) {
+      document.getElementById("fBadgeRed").value = redText;
+      document.getElementById("fBadgeDark").value = darkText;
+      const label = document.getElementById("selectedStatusLabel");
+      const activeText = darkText || redText || "Normal (Disponible)";
+      label.textContent = "Estado seleccionado: " + activeText;
+    }
+
+    function renderAdminPhotosPreview() {
+      const container = document.getElementById("adminPhotosPreview");
+      if (!tempModalPhotos.length) {
+        container.innerHTML = `<div class="col-span-5 text-center py-4 border-2 border-dashed border-gray-300 rounded-xl text-xs text-gray-400">Sin fotos seleccionadas todavía. Tocá "Elegir fotos desde mi PC" arriba.</div>`;
+        return;
+      }
+      container.innerHTML = tempModalPhotos.slice(0, 5).map((src, idx) => `
+        <div class="relative h-16 rounded-xl overflow-hidden border ${idx === 0 ? 'border-imho-red ring-2 ring-imho-red/30' : 'border-gray-300'} bg-gray-900 group">
+          <img src="${src}" class="w-full h-full object-cover" />
+          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-imho-red text-white text-[9px] font-bold text-center">PORTADA</span>` : ""}
+          <button type="button" onclick="removeModalPhoto(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 text-white text-[10px] flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function removeModalPhoto(idx) {
+      tempModalPhotos.splice(idx, 1);
+      document.getElementById("fImage").value = tempModalPhotos[0] || "";
+      renderAdminPhotosPreview();
+    }
+
+    function handleAdminPhotosUpload(event) {
+      const files = Array.from(event.target.files || []).slice(0, 5);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.8);
+            if (tempModalPhotos.length < 5) {
+              tempModalPhotos.push(compressed);
+              document.getElementById("fImage").value = tempModalPhotos[0];
+              renderAdminPhotosPreview();
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openVehicleFormModal(id = null) {
+      document.getElementById("vehicleForm").reset();
+      tempModalPhotos = [];
+
+      if (id) {
+        const v = vehiclesData.find(item => item.id === id);
+        if (!v) return;
+        document.getElementById("adminFormTitle").textContent = "Editando: " + v.title;
+        document.getElementById("editId").value = v.id;
+        document.getElementById("fTitle").value = v.title;
+        document.getElementById("fBrand").value = v.brand;
+        document.getElementById("fType").value = v.type;
+        document.getElementById("fCategory").value = v.category;
+        document.getElementById("fYear").value = v.year;
+        document.getElementById("fKm").value = v.km;
+        document.getElementById("fTransmission").value = v.transmission;
+        document.getElementById("fFuel").value = v.fuel;
+        document.getElementById("fPrice").value = v.price || 0;
+        document.getElementById("fImage").value = v.image || "";
+        document.getElementById("fFinanceTag").value = v.financeTag || "";
+        document.getElementById("fDescription").value = v.description || "";
+        setAdminStatus(v.badgeRed || "", v.badgeDark || "");
+        tempModalPhotos = getKeyPhotos(v).slice(0, 5);
+      } else {
+        document.getElementById("adminFormTitle").textContent = "Agregar Nuevo Vehículo";
+        document.getElementById("editId").value = "";
+        setAdminStatus("", "");
+      }
+
+      renderAdminPhotosPreview();
+      document.getElementById("adminFormModal").classList.remove("hidden");
+    }
+
+    function closeAdminFormModal() {
+      document.getElementById("adminFormModal").classList.add("hidden");
+    }
+
+    function saveVehicleForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const title = document.getElementById("fTitle").value.trim();
+      const slug = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+
+      const mainImg = tempModalPhotos[0] || document.getElementById("fImage").value.trim() || `img/${slug}/1.jpg`;
+      const galleryArr = tempModalPhotos.length ? tempModalPhotos : [mainImg];
+
+      const itemData = {
+        id: editId ? Number(editId) : (vehiclesData.length ? Math.max(...vehiclesData.map(v => v.id)) + 1 : 1),
+        title,
+        brand: document.getElementById("fBrand").value.trim(),
+        type: document.getElementById("fType").value,
+        category: document.getElementById("fCategory").value,
+        year: Number(document.getElementById("fYear").value),
+        km: Number(document.getElementById("fKm").value),
+        transmission: document.getElementById("fTransmission").value,
+        fuel: document.getElementById("fFuel").value.trim(),
+        price: Number(document.getElementById("fPrice").value) || 0,
+        slug,
+        image: mainImg,
+        gallery: galleryArr,
+        badgeRed: document.getElementById("fBadgeRed").value.trim(),
+        badgeDark: document.getElementById("fBadgeDark").value.trim(),
+        financeTag: document.getElementById("fFinanceTag").value.trim(),
+        description: document.getElementById("fDescription").value.trim()
+      };
+
+      if (editId) {
+        const idx = vehiclesData.findIndex(v => v.id === Number(editId));
+        if (idx !== -1) vehiclesData[idx] = itemData;
+      } else {
+        vehiclesData.unshift(itemData);
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vehiclesData));
+      closeAdminFormModal();
+      populateBrandFilter();
+      renderCategoryCheckboxes();
+      renderCatalog();
+    }
+
+    function deleteVehicle(id) {
+      if (!confirm("¿Seguro que querés eliminar este vehículo del catálogo?")) return;
+      vehiclesData = vehiclesData.filter(v => v.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vehiclesData));
+      populateBrandFilter();
+      renderCategoryCheckboxes();
+      renderCatalog();
+    }
+
+    function resetLocalChanges() {
+      if (!confirm("¿Querés descartar los cambios locales y volver a cargar exactamente lo que dice vehiculos.js?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      initData();
+    }
+
+    function exportVehiclesJS() {
+      const content = "const DEFAULT_VEHICLES_DATA = " + JSON.stringify(vehiclesData, null, 2) + ";\n";
+      const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vehiculos.js";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert("¡Listo! Se descargó 'vehiculos.js'. Reemplazalo en tu carpeta del proyecto y subilo a GitHub.");
+    }
+
+    document.addEventListener("DOMContentLoaded", initData);
+  </script>
+</body>
+</html>
