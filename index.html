@@ -758,7 +758,8 @@
       `;
 
       const photoLabels = ["Vista Exterior", "Interior / Cabina", "Tablero / Detalles", "Vista Interior 2", "Detalle General"];
-
+currentDetailPhotos = keyPhotos;
+      currentDetailPhotoIdx = 0;
       document.getElementById("vehicleDetailContainer").innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div class="lg:col-span-7 space-y-4">
@@ -771,7 +772,17 @@
               <span id="activePhotoCaption" class="absolute bottom-3 right-3 bg-black/75 text-white text-xs font-medium px-3 py-1 rounded-lg backdrop-blur-xs">
                 ${photoLabels[0]} (1 de ${Math.max(1, keyPhotos.length)})
               </span>
-            </div>
+${keyPhotos.length > 1 ? `
+          <button type="button" onclick="changeDetailPhoto(-1)" aria-label="Foto anterior"
+            class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg transition cursor-pointer">
+            ‹
+          </button>
+          <button type="button" onclick="changeDetailPhoto(1)" aria-label="Foto siguiente"
+            class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl font-bold shadow-lg transition cursor-pointer">
+            ›
+          </button>
+        ` : ``}
+              </div>
 
             ${keyPhotos.length > 1 ? `
               <div class="bg-white/90 p-4 rounded-2xl border border-gray-200/80">
@@ -865,9 +876,17 @@
       document.getElementById("vehicleDetailView").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+let currentDetailPhotos = [];
+    let currentDetailPhotoIdx = 0;
 
+    function changeDetailPhoto(step) {
+      if (!currentDetailPhotos.length) return;
+      const nextIdx = (currentDetailPhotoIdx + step + currentDetailPhotos.length) % currentDetailPhotos.length;
+      selectDetailPhoto(currentDetailPhotos[nextIdx], nextIdx, currentDetailPhotos.length);
+    }
     function selectDetailPhoto(src, idx, total) {
       const photoLabels = ["Vista Exterior", "Interior / Cabina", "Tablero / Detalles", "Vista Interior 2", "Detalle General"];
+      currentDetailPhotoIdx = idx;
       const mainImg = document.getElementById("activeDetailPhoto");
       mainImg.style.display = "block";
       mainImg.src = src;
@@ -935,6 +954,12 @@
       const activeText = darkText || redText || "Normal (Disponible)";
       label.textContent = "Estado seleccionado: " + activeText;
     }
+    function setAsCoverPhoto(idx) {
+      if (idx <= 0 || idx >= tempModalPhotos.length) return;
+      const [chosen] = tempModalPhotos.splice(idx, 1);
+      tempModalPhotos.unshift(chosen);
+      renderAdminPhotosPreview();
+    }
 
     function renderAdminPhotosPreview() {
       const container = document.getElementById("adminPhotosPreview");
@@ -945,7 +970,7 @@
       container.innerHTML = tempModalPhotos.slice(0, 5).map((src, idx) => `
         <div class="relative h-16 rounded-xl overflow-hidden border ${idx === 0 ? 'border-imho-red ring-2 ring-imho-red/30' : 'border-gray-300'} bg-gray-900 group">
           <img src="${src}" class="w-full h-full object-cover" />
-          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-imho-red text-white text-[9px] font-bold text-center">PORTADA</span>` : ""}
+          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-imho-red text-white text-[9px] font-bold text-center">PORTADA</span>` : `<button type="button" onclick="setAsCoverPhoto(${idx})" class="absolute bottom-0 inset-x-0 bg-black/70 hover:bg-imho-red text-white text-[9px] font-bold text-center transition cursor-pointer">Hacer portada</button>`}
           <button type="button" onclick="removeModalPhoto(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 text-white text-[10px] flex items-center justify-center cursor-pointer">✕</button>
         </div>
       `).join("");
